@@ -71,6 +71,37 @@ Match Ends After Five Wins
     Should Be Equal As Integers    ${move_form_count}    0
     Get Text    text=Aloita uusi peli
 
+Round History Lists Outcomes And Resets With New Game
+    Select Options By    css=#pelimuoto    value    a
+    Click    text=Aloita peli
+
+    Select Options By    css=#eka    value    k
+    Select Options By    css=#toka    value    s
+    Click    text=Pelaa kierros
+    Select Options By    css=#eka    value    s
+    Select Options By    css=#toka    value    s
+    Click    text=Pelaa kierros
+    Select Options By    css=#eka    value    k
+    Select Options By    css=#toka    value    p
+    Click    text=Pelaa kierros
+
+    ${round_one}=    Get Text    css=#round-history tr[data-round="1"]
+    Should Contain    ${round_one}    Kivi
+    Should Contain    ${round_one}    Sakset
+    Should Contain    ${round_one}    Eka pelaaja voitti
+    ${round_two}=    Get Text    css=#round-history tr[data-round="2"]
+    Should Contain    ${round_two}    Tasapeli
+    ${round_three}=    Get Text    css=#round-history tr[data-round="3"]
+    Should Contain    ${round_three}    Kivi
+    Should Contain    ${round_three}    Paperi
+    Should Contain    ${round_three}    Toka pelaaja voitti
+
+    Click    text=Aloita uusi peli
+    ${remaining_rounds}=    Get Element Count    css=#round-history tbody tr
+    Should Be Equal As Integers    ${remaining_rounds}    0
+    ${history}=    Get Text    css=.history
+    Should Contain    ${history}    Ei vielä pelattuja kierroksia
+
 *** Keywords ***
 Prepare Test Server
     ${base_url}=    Start App Server

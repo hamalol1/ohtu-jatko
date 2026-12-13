@@ -41,10 +41,19 @@
             cursor: pointer;
         }
         button:hover { background: #19427f; }
-        .score, .last-round {
+        .score, .last-round, .history {
             padding: 1rem;
             border-radius: 0.6rem;
             background: #f2f5f8;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #cbd4df;
         }
         .notice { color: #9c2c24; }
         .secondary { background: #536273; }
@@ -77,6 +86,34 @@
             {% if peli.viimeisin_kierros %}
                 <p>Eka: {{ siirrot[peli.viimeisin_kierros.eka] }} ·
                    Toka: {{ siirrot[peli.viimeisin_kierros.toka] }}</p>
+            {% else %}
+                <p>Ei vielä pelattuja kierroksia.</p>
+            {% endif %}
+        </section>
+
+        <section class="history" aria-label="Kierroshistoria">
+            <h3>Kierroshistoria</h3>
+            {% if peli.kierroshistoria %}
+                <table id="round-history">
+                    <thead>
+                        <tr>
+                            <th scope="col">Kierros</th>
+                            <th scope="col">Eka pelaaja</th>
+                            <th scope="col">Toka pelaaja</th>
+                            <th scope="col">Tulos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kierros in peli.kierroshistoria %}
+                            <tr data-round="{{ kierros.numero }}">
+                                <td>{{ kierros.numero }}</td>
+                                <td>{{ siirrot[kierros.eka] }}</td>
+                                <td>{{ siirrot[kierros.toka] }}</td>
+                                <td>{{ kierros.tulos }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             {% else %}
                 <p>Ei vielä pelattuja kierroksia.</p>
             {% endif %}

@@ -50,6 +50,7 @@ def uusi_peli():
         "tuomari": Tuomari(),
         "viimeisin_kierros": None,
         "voittaja": None,
+        "kierroshistoria": [],
     }
     return redirect(url_for("etusivu"))
 
@@ -75,11 +76,30 @@ def siirto():
     if peli["pelimuoto"] != "a":
         toka = peli["peliluokka"].anna_toinen_siirto(eka)
 
-    peli["tuomari"].kirjaa_siirto(eka, toka)
+    tuomari = peli["tuomari"]
+    ekan_pisteet = tuomari.ekan_pisteet
+    tokan_pisteet = tuomari.tokan_pisteet
+    tuomari.kirjaa_siirto(eka, toka)
     peli["viimeisin_kierros"] = {"eka": eka, "toka": toka}
-    if peli["tuomari"].ekan_pisteet >= 5:
+    if tuomari.ekan_pisteet > ekan_pisteet:
+        tulos = "Eka pelaaja voitti"
+    elif tuomari.tokan_pisteet > tokan_pisteet:
+        tulos = (
+            "Toka pelaaja voitti" if peli["pelimuoto"] == "a" else "Tekoäly voitti"
+        )
+    else:
+        tulos = "Tasapeli"
+
+    peli["kierroshistoria"].append({
+        "numero": len(peli["kierroshistoria"]) + 1,
+        "eka": eka,
+        "toka": toka,
+        "tulos": tulos,
+    })
+
+    if tuomari.ekan_pisteet >= 5:
         peli["voittaja"] = "Eka pelaaja"
-    elif peli["tuomari"].tokan_pisteet >= 5:
+    elif tuomari.tokan_pisteet >= 5:
         peli["voittaja"] = (
             "Toka pelaaja" if peli["pelimuoto"] == "a" else "Tekoäly"
         )
