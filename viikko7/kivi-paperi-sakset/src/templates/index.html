@@ -82,25 +82,31 @@
             {% endif %}
         </section>
 
-        <form action="{{ url_for('siirto') }}" method="post">
-            <label for="eka">Ekan pelaajan siirto</label>
-            <select id="eka" name="eka" required>
-                {% for tunnus, nimi in siirrot.items() %}
-                    <option value="{{ tunnus }}">{{ nimi }}</option>
-                {% endfor %}
-            </select>
-
-            {% if peli.pelimuoto == "a" %}
-                <label for="toka">Tokan pelaajan siirto</label>
-                <select id="toka" name="toka" required>
+        {% if peli.voittaja %}
+            <section class="winner" role="status">
+                <h3>Ottelu päättyi!</h3>
+                <p>Ottelun voittaja: <strong>{{ peli.voittaja }}</strong></p>
+            </section>
+        {% else %}
+            <form action="{{ url_for('siirto') }}" method="post">
+                <label for="eka">Ekan pelaajan siirto</label>
+                <select id="eka" name="eka" required>
                     {% for tunnus, nimi in siirrot.items() %}
                         <option value="{{ tunnus }}">{{ nimi }}</option>
                     {% endfor %}
                 </select>
-            {% endif %}
-            <button type="submit">Pelaa kierros</button>
-        </form>
 
+                {% if peli.pelimuoto == "a" %}
+                    <label for="toka">Tokan pelaajan siirto</label>
+                    <select id="toka" name="toka" required>
+                        {% for tunnus, nimi in siirrot.items() %}
+                            <option value="{{ tunnus }}">{{ nimi }}</option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+                <button type="submit">Pelaa kierros</button>
+            </form>
+        {% endif %}
         <form action="{{ url_for('uusi_peli') }}" method="post">
             <input type="hidden" name="pelimuoto" value="{{ peli.pelimuoto }}">
             <button class="secondary" type="submit">Aloita uusi peli</button>

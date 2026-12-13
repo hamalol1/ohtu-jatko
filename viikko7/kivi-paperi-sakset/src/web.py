@@ -49,6 +49,7 @@ def uusi_peli():
         "peliluokka": peliluokka,
         "tuomari": Tuomari(),
         "viimeisin_kierros": None,
+        "voittaja": None,
     }
     return redirect(url_for("etusivu"))
 
@@ -58,6 +59,9 @@ def siirto():
     peli = PELIT.get(session.get("peliavain"))
     if peli is None:
         flash("Aloita ensin uusi peli.")
+        return redirect(url_for("etusivu"))
+    if peli["voittaja"] is not None:
+        flash("Ottelu on jo päättynyt. Aloita uusi peli.")
         return redirect(url_for("etusivu"))
 
     eka = request.form.get("eka", "")
@@ -73,6 +77,12 @@ def siirto():
 
     peli["tuomari"].kirjaa_siirto(eka, toka)
     peli["viimeisin_kierros"] = {"eka": eka, "toka": toka}
+    if peli["tuomari"].ekan_pisteet >= 5:
+        peli["voittaja"] = "Eka pelaaja"
+    elif peli["tuomari"].tokan_pisteet >= 5:
+        peli["voittaja"] = (
+            "Toka pelaaja" if peli["pelimuoto"] == "a" else "Tekoäly"
+        )
     return redirect(url_for("etusivu"))
 
 

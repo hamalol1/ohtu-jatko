@@ -52,6 +52,25 @@ Enhanced Ai Mode Can Be Selected And Played
     Should Contain    ${score}    Eka: 0
     Should Contain    ${score}    Toka: 1
 
+Match Ends After Five Wins
+    Select Options By    css=#pelimuoto    value    b
+    Click    text=Aloita peli
+    Get Text    text=Ihminen vastaan tekoäly
+
+    FOR    ${move}    IN    s    k    p    s    k
+        Select Options By    css=#eka    value    ${move}
+        Click    text=Pelaa kierros
+    END
+
+    ${score}=    Get Text    css=.score
+    Should Contain    ${score}    Eka: 5
+    Should Contain    ${score}    Toka: 0
+    ${winner}=    Get Text    css=.winner
+    Should Contain    ${winner}    Ottelun voittaja: Eka pelaaja
+    ${move_form_count}=    Get Element Count    css=form[action='/siirto']
+    Should Be Equal As Integers    ${move_form_count}    0
+    Get Text    text=Aloita uusi peli
+
 *** Keywords ***
 Prepare Test Server
     ${base_url}=    Start App Server
