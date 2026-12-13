@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi-paperi-sakset</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, sans-serif;
+            color: #202a35;
+            background: #f2f5f8;
+        }
+        body {
+            max-width: 680px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+        main {
+            padding: 2rem;
+            border-radius: 1rem;
+            background: white;
+            box-shadow: 0 8px 30px #23364d14;
+        }
+        h1 { margin-top: 0; }
+        form { margin: 1.25rem 0; }
+        label { display: block; margin: 0.75rem 0 0.3rem; }
+        select, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid #cbd4df;
+            border-radius: 0.5rem;
+            font: inherit;
+        }
+        button {
+            margin-top: 1rem;
+            border: 0;
+            color: white;
+            background: #2457a7;
+            cursor: pointer;
+        }
+        button:hover { background: #19427f; }
+        .score, .last-round {
+            padding: 1rem;
+            border-radius: 0.6rem;
+            background: #f2f5f8;
+        }
+        .notice { color: #9c2c24; }
+        .secondary { background: #536273; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Kivi-paperi-sakset</h1>
+    <p>Valitse siirto: kivi, paperi tai sakset.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="notice" role="alert">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if peli %}
+        <h2>{{ pelimuodot[peli.pelimuoto] }}</h2>
+        <section class="score" aria-label="Pistetilanne">
+            <h3>Pistetilanne</h3>
+            <p>Eka: {{ peli.tuomari.ekan_pisteet }} ·
+               Toka: {{ peli.tuomari.tokan_pisteet }} ·
+               Tasapelit: {{ peli.tuomari.tasapelit }}</p>
+        </section>
+
+        <section class="last-round" aria-live="polite">
+            <h3>Viimeisin kierros</h3>
+            {% if peli.viimeisin_kierros %}
+                <p>Eka: {{ siirrot[peli.viimeisin_kierros.eka] }} ·
+                   Toka: {{ siirrot[peli.viimeisin_kierros.toka] }}</p>
+            {% else %}
+                <p>Ei vielä pelattuja kierroksia.</p>
+            {% endif %}
+        </section>
+
+        <form action="{{ url_for('siirto') }}" method="post">
+            <label for="eka">Ekan pelaajan siirto</label>
+            <select id="eka" name="eka" required>
+                {% for tunnus, nimi in siirrot.items() %}
+                    <option value="{{ tunnus }}">{{ nimi }}</option>
+                {% endfor %}
+            </select>
+
+            {% if peli.pelimuoto == "a" %}
+                <label for="toka">Tokan pelaajan siirto</label>
+                <select id="toka" name="toka" required>
+                    {% for tunnus, nimi in siirrot.items() %}
+                        <option value="{{ tunnus }}">{{ nimi }}</option>
+                    {% endfor %}
+                </select>
+            {% endif %}
+            <button type="submit">Pelaa kierros</button>
+        </form>
+
+        <form action="{{ url_for('uusi_peli') }}" method="post">
+            <input type="hidden" name="pelimuoto" value="{{ peli.pelimuoto }}">
+            <button class="secondary" type="submit">Aloita uusi peli</button>
+        </form>
+    {% else %}
+        <h2>Valitse pelimuoto</h2>
+        <form action="{{ url_for('uusi_peli') }}" method="post">
+            <label for="pelimuoto">Vastustaja</label>
+            <select id="pelimuoto" name="pelimuoto" required>
+                {% for tunnus, nimi in pelimuodot.items() %}
+                    <option value="{{ tunnus }}">{{ nimi }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Aloita peli</button>
+        </form>
+    {% endif %}
+</main>
+</body>
+</html>
