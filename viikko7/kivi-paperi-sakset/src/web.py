@@ -97,12 +97,16 @@ def siirto():
         "tulos": tulos,
     })
 
-    if tuomari.ekan_pisteet >= 5:
-        peli["voittaja"] = "Eka pelaaja"
-    elif tuomari.tokan_pisteet >= 5:
-        peli["voittaja"] = (
-            "Toka pelaaja" if peli["pelimuoto"] == "a" else "Tekoäly"
-        )
+    ekan = tuomari.ekan_pisteet
+    tokan = tuomari.tokan_pisteet
+
+    if max(ekan, tokan) >= 3 and abs(ekan - tokan) >= 2:
+        if ekan > tokan:
+            peli["voittaja"] = "Eka pelaaja"
+        else:
+            peli["voittaja"] = (
+                "Toka pelaaja" if peli["pelimuoto"] == "a" else "Tekoäly"
+            )
     return redirect(url_for("etusivu"))
 
 
