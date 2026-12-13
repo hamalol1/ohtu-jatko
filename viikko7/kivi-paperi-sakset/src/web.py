@@ -1,3 +1,4 @@
+import os
 import secrets
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
@@ -76,4 +77,4 @@ def siirto():
 
 
 if __name__ == "__main__":
-    app.run(port=5001)
+    app.run(port=int(os.environ.get("PORT", "5001")))
